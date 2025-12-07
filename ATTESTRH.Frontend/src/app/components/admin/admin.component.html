@@ -1,0 +1,144 @@
+<p-toast></p-toast>
+
+<p-toolbar styleClass="mb-4">
+  <ng-template pTemplate="left">
+    <h2>Administration - Tableau de Bord</h2>
+  </ng-template>
+  <ng-template pTemplate="right">
+    <p-button icon="pi pi-sign-out" label="Déconnexion" (onClick)="logout()"></p-button>
+  </ng-template>
+</p-toolbar>
+
+<p-tabView>
+  <!-- Onglet Statistiques -->
+  <p-tabPanel header="Statistiques">
+    <div class="grid mb-3">
+      <div class="col-12 md:col-4">
+        <label>Période</label>
+        <p-dropdown
+          [options]="periods"
+          [(ngModel)]="selectedPeriod"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        ></p-dropdown>
+      </div>
+      <div class="col-12 md:col-3">
+        <label>Date de début</label>
+        <p-calendar
+          [(ngModel)]="startDate"
+          dateFormat="dd/mm/yy"
+          styleClass="w-full"
+        ></p-calendar>
+      </div>
+      <div class="col-12 md:col-3">
+        <label>Date de fin</label>
+        <p-calendar
+          [(ngModel)]="endDate"
+          dateFormat="dd/mm/yy"
+          styleClass="w-full"
+        ></p-calendar>
+      </div>
+      <div class="col-12 md:col-2">
+        <label>&nbsp;</label>
+        <p-button
+          label="Actualiser"
+          icon="pi pi-refresh"
+          (onClick)="loadStatistics()"
+          [loading]="loading"
+          styleClass="w-full"
+        ></p-button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col-12 lg:col-6">
+        <p-card header="Statistiques d'Accès">
+          <div *ngIf="accessStats" class="mb-3">
+            <p><strong>Total Accès:</strong> {{ accessStats.totalAccess }}</p>
+            <p><strong>Utilisateurs Uniques:</strong> {{ accessStats.uniqueUsers }}</p>
+          </div>
+          <div style="height: 300px;">
+            <p-chart type="line" [data]="accessChartData" [options]="chartOptions"></p-chart>
+          </div>
+        </p-card>
+      </div>
+
+      <div class="col-12 lg:col-6">
+        <p-card header="Statistiques des Attestations">
+          <div *ngIf="attestationStats" class="mb-3">
+            <p><strong>Total Généré:</strong> {{ attestationStats.totalGenerated }}</p>
+            <div *ngFor="let type of attestationStats.byType">
+              <p>{{ type.attestationNom }}: {{ type.count }}</p>
+            </div>
+          </div>
+          <div style="height: 300px;">
+            <p-chart type="line" [data]="attestationChartData" [options]="chartOptions"></p-chart>
+          </div>
+        </p-card>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <p-button
+        label="Exporter vers Excel"
+        icon="pi pi-file-excel"
+        (onClick)="exportStatistics()"
+        severity="success"
+      ></p-button>
+    </div>
+  </p-tabPanel>
+
+  <!-- Onglet Recherche Historique -->
+  <p-tabPanel header="Recherche Historique">
+    <div class="grid mb-3">
+      <div class="col-12 md:col-6">
+        <label>Matricule</label>
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="searchMatricule"
+          placeholder="Saisir le matricule"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="col-12 md:col-2">
+        <label>&nbsp;</label>
+        <p-button
+          label="Rechercher"
+          icon="pi pi-search"
+          (onClick)="searchHistory()"
+          styleClass="w-full"
+        ></p-button>
+      </div>
+    </div>
+
+    <p-card header="Résultats de recherche" *ngIf="searchResults">
+      <p>Total: {{ searchResults.totalCount }} résultat(s)</p>
+      <p-table [value]="searchResults.items" [paginator]="true" [rows]="20">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Matricule</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Attestation</th>
+            <th>Date</th>
+            <th>Généré par</th>
+            <th>IP</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td>{{ item.matricule }}</td>
+            <td>{{ item.nomCollaborateur }}</td>
+            <td>{{ item.prenomCollaborateur }}</td>
+            <td>{{ item.attestationNom }}</td>
+            <td>{{ item.generatedAt | date:'short' }}</td>
+            <td>{{ item.generatedBy || 'Lui-même' }}</td>
+            <td>{{ item.ipAddress }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </p-tabPanel>
+</p-tabView>

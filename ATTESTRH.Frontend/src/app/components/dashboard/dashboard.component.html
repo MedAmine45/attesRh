@@ -1,0 +1,62 @@
+<p-toast></p-toast>
+
+<p-toolbar styleClass="mb-4">
+  <ng-template pTemplate="left">
+    <h2>Mes Attestations</h2>
+  </ng-template>
+  <ng-template pTemplate="right">
+    <span class="mr-3" *ngIf="userProfile">{{ userProfile.nomComplet }}</span>
+    <p-button icon="pi pi-sign-out" label="Déconnexion" (onClick)="logout()"></p-button>
+  </ng-template>
+</p-toolbar>
+
+<div class="grid">
+  <div class="col-12 lg:col-8">
+    <p-card header="Attestations Disponibles">
+      <div class="grid">
+        <div class="col-12 md:col-6" *ngFor="let template of templates">
+          <p-card [header]="template.nom" styleClass="attestation-card">
+            <p>{{ template.description }}</p>
+            <ng-template pTemplate="footer">
+              <p-button
+                icon="pi pi-download"
+                label="Télécharger"
+                (onClick)="generateAttestation(template)"
+                [loading]="loading"
+                styleClass="w-full"
+              ></p-button>
+            </ng-template>
+          </p-card>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="col-12 lg:col-4">
+    <p-card header="Mon Profil">
+      <div *ngIf="userProfile">
+        <p><strong>Matricule:</strong> {{ userProfile.matricule }}</p>
+        <p><strong>Nom:</strong> {{ userProfile.nomComplet }}</p>
+        <p><strong>Poste:</strong> {{ userProfile.poste }}</p>
+        <p><strong>Lieu de travail:</strong> {{ userProfile.lieuTravail }}</p>
+      </div>
+    </p-card>
+
+    <p-card header="Historique Récent" styleClass="mt-3">
+      <p-table [value]="history" [paginator]="false">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Attestation</th>
+            <th>Date</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td>{{ item.attestationNom }}</td>
+            <td>{{ item.generatedAt | date:'short' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</div>
