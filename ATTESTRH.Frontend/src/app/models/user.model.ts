@@ -26,6 +26,7 @@ export interface UserProfile {
   nomComplet: string;
   poste: string;
   lieuTravail: string;
+  dateEmbauche?: string;
   contractHistory: ContractHistory[];
   formations: Formation[];
 }

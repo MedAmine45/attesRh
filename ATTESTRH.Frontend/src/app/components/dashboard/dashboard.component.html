@@ -1,62 +1,115 @@
 <p-toast></p-toast>
 
-<p-toolbar styleClass="mb-4">
-  <ng-template pTemplate="left">
-    <h2>Mes Attestations</h2>
-  </ng-template>
-  <ng-template pTemplate="right">
-    <span class="mr-3" *ngIf="userProfile">{{ userProfile.nomComplet }}</span>
-    <p-button icon="pi pi-sign-out" label="Déconnexion" (onClick)="logout()"></p-button>
-  </ng-template>
-</p-toolbar>
-
-<div class="grid">
-  <div class="col-12 lg:col-8">
-    <p-card header="Attestations Disponibles">
-      <div class="grid">
-        <div class="col-12 md:col-6" *ngFor="let template of templates">
-          <p-card [header]="template.nom" styleClass="attestation-card">
-            <p>{{ template.description }}</p>
-            <ng-template pTemplate="footer">
-              <p-button
-                icon="pi pi-download"
-                label="Télécharger"
-                (onClick)="generateAttestation(template)"
-                [loading]="loading"
-                styleClass="w-full"
-              ></p-button>
-            </ng-template>
-          </p-card>
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <svg class="logo-icon" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 40 L17.5 15 L25 40 M13.5 32.5 L21.5 32.5" stroke="#009B77" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="brand-info">
+          <span class="brand-name">ATTEST'RH</span>
         </div>
       </div>
-    </p-card>
+      <div class="user-section">
+        <span class="user-badge" *ngIf="userProfile">{{ userProfile.matricule }}</span>
+        <button class="logout-btn" (click)="logout()">
+          <i class="pi pi-sign-out"></i> Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <div class="welcome-text">
+        <h1 class="welcome-title">Bonjour<span *ngIf="userProfile">, {{ userProfile.nomComplet }}</span></h1>
+      </div>
+      <div class="welcome-image">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <rect x="50" y="50" width="300" height="200" rx="10" fill="#009B77" opacity="0.1"/>
+          <path d="M150 150 L200 100 L250 150" stroke="#009B77" stroke-width="4" fill="none"/>
+          <circle cx="200" cy="180" r="30" fill="#009B77" opacity="0.3"/>
+          <path d="M120 180 L160 140 L200 180 L240 140 L280 180" stroke="#009B77" stroke-width="3" fill="none" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="quick-access-banner">
+      <div class="banner-content">
+        <div class="banner-image">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="30" width="60" height="50" rx="4" fill="white" opacity="0.9"/>
+            <path d="M30 45 L70 45 M30 55 L60 55 M30 65 L65 65" stroke="#009B77" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="banner-text">
+          <h3 class="banner-title">Vos attestations en un clic</h3>
+          <p class="banner-subtitle">Générer vos attestations en un clic !</p>
+          <button class="cta-button" (click)="scrollToAttestations()">
+            Accéder à Ma RH & moi
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="col-12 lg:col-4">
-    <p-card header="Mon Profil">
-      <div *ngIf="userProfile">
-        <p><strong>Matricule:</strong> {{ userProfile.matricule }}</p>
-        <p><strong>Nom:</strong> {{ userProfile.nomComplet }}</p>
-        <p><strong>Poste:</strong> {{ userProfile.poste }}</p>
-        <p><strong>Lieu de travail:</strong> {{ userProfile.lieuTravail }}</p>
-      </div>
-    </p-card>
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Personal Attestations -->
+    <section class="attestations-section" id="attestations-section">
+      <h2 class="section-title">Mes attestations personnelles</h2>
+      <div class="attestations-grid">
+        <!-- Attestation Employeur -->
+        <div class="attestation-card attestation-employeur" (click)="generateAttestationByType('employeur')">
+          <div class="card-header">
+            <h3 class="card-title">Attestation<br>Employeur</h3>
+            <p class="card-tags">#Contrat #Médaille</p>
+          </div>
+          <div class="card-icon">
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+              <rect x="16" y="12" width="32" height="40" rx="2" fill="white" opacity="0.9"/>
+              <rect x="20" y="8" width="24" height="8" rx="2" fill="white" opacity="0.9"/>
+              <circle cx="32" cy="52" r="3" fill="#009B77"/>
+            </svg>
+            <div class="hand-icon">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 16 L10 10 M14 16 L14 8 M18 16 L18 10 M22 16 L22 12 M22 16 L22 20 Q22 24 18 24 L14 24 Q10 24 10 20 L10 16"
+                      stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-    <p-card header="Historique Récent" styleClass="mt-3">
-      <p-table [value]="history" [paginator]="false">
-        <ng-template pTemplate="header">
-          <tr>
-            <th>Attestation</th>
-            <th>Date</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-item>
-          <tr>
-            <td>{{ item.attestationNom }}</td>
-            <td>{{ item.generatedAt | date:'short' }}</td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
+        <!-- Attestation Mutuelle -->
+        <div class="attestation-card attestation-mutuelle" (click)="generateAttestationByType('mutuelle')">
+          <div class="card-header">
+            <h3 class="card-title">Attestation<br>Mutuelle</h3>
+            <p class="card-tags">#Conjoint #Santé</p>
+          </div>
+          <div class="card-icon">
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="20" width="24" height="28" rx="2" fill="white" opacity="0.9"/>
+              <path d="M32 26 L32 42 M24 34 L40 34" stroke="#009B77" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="hand-icon">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 16 L10 10 M14 16 L14 8 M18 16 L18 10 M22 16 L22 12 M22 16 L22 20 Q22 24 18 24 L14 24 Q10 24 10 20 L10 16"
+                      stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Professional Attestations -->
+    <section class="attestations-section">
+      <h2 class="section-title">Mes attestations professionnelles</h2>
+      <div class="empty-state">
+        <p class="empty-message">Vous n'avez pas encore d'attestation</p>
+      </div>
+    </section>
   </div>
 </div>

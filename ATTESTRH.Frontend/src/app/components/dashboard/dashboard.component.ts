@@ -10,6 +10,7 @@ import { MessageService } from 'primeng/api';
 import { AuthService } from '../../services/auth.service';
 import { AttestationService } from '../../services/attestation.service';
 import { UserService } from '../../services/user.service';
+import { PdfGeneratorService } from '../../services/pdf-generator.service';
 import { AttestationTemplate, AttestationHistory } from '../../models/attestation.model';
 import { UserProfile } from '../../models/user.model';
 
@@ -38,6 +39,7 @@ export class DashboardComponent implements OnInit {
     private authService: AuthService,
     private attestationService: AttestationService,
     private userService: UserService,
+    private pdfGeneratorService: PdfGeneratorService,
     private messageService: MessageService,
     private router: Router
   ) {}
@@ -119,6 +121,61 @@ export class DashboardComponent implements OnInit {
         });
       }
     });
+  }
+
+  generateAttestationByType(type: string): void {
+    if (!this.userProfile) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Erreur',
+        detail: 'Profil utilisateur non chargé'
+      });
+      return;
+    }
+
+    this.loading = true;
+
+    // Générer le PDF localement avec pdfmake
+    try {
+      if (type === 'employeur') {
+        this.pdfGeneratorService.generateAttestationEmployeur(this.userProfile);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Succès',
+          detail: 'Attestation employeur générée avec succès'
+        });
+      } else if (type === 'mutuelle') {
+        this.pdfGeneratorService.generateAttestationMutuelle(this.userProfile);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Succès',
+          detail: 'Attestation mutuelle générée avec succès'
+        });
+      } else {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur',
+          detail: 'Type d\'attestation non reconnu'
+        });
+      }
+
+      this.loading = false;
+      this.loadHistory();
+    } catch (error: any) {
+      this.loading = false;
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Erreur',
+        detail: error.message || 'Erreur lors de la génération de l\'attestation'
+      });
+    }
+  }
+
+  scrollToAttestations(): void {
+    const element = document.getElementById('attestations-section');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   logout(): void {

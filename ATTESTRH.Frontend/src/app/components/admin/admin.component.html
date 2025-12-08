@@ -1,14 +1,135 @@
 <p-toast></p-toast>
 
-<p-toolbar styleClass="mb-4">
-  <ng-template pTemplate="left">
-    <h2>Administration - Tableau de Bord</h2>
-  </ng-template>
-  <ng-template pTemplate="right">
-    <p-button icon="pi pi-sign-out" label="Déconnexion" (onClick)="logout()"></p-button>
-  </ng-template>
-</p-toolbar>
+<div class="admin-container">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <svg class="logo-icon" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 40 L17.5 15 L25 40 M13.5 32.5 L21.5 32.5" stroke="#009B77" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="brand-info">
+          <span class="brand-name">ATTEST'RH</span>
+        </div>
+      </div>
+      <div class="user-section">
+        <span class="user-badge">X097864 ADMIN</span>
+        <button class="logout-btn" (click)="logout()">
+          <i class="pi pi-sign-out"></i> Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
 
+  <!-- Main Content -->
+  <div class="admin-main">
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <div class="filter-group">
+        <label for="matricule">Matricule</label>
+        <input
+          id="matricule"
+          type="text"
+          [(ngModel)]="searchMatricule"
+          placeholder=""
+          class="filter-input"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="attestation">Attestation</label>
+        <select id="attestation" [(ngModel)]="selectedAttestation" class="filter-select">
+          <option value="">Attestation employeur</option>
+          <option value="EMPLOYEUR">Attestation employeur</option>
+          <option value="MUTUELLE">Attestation mutuelle</option>
+        </select>
+      </div>
+
+      <div class="filter-action">
+        <button class="create-btn" (click)="createAttestation()">
+          Créer le(s) document(s)
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="statistics-section">
+      <h2 class="section-title">Nombre d'accès par périodes de</h2>
+
+      <div class="stats-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>12 mois</th>
+              <th>3 mois</th>
+              <th>1 mois</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>homepage</td>
+              <td>{{ getStatValue('homepage', '12months') }}</td>
+              <td>{{ getStatValue('homepage', '3months') }}</td>
+              <td>{{ getStatValue('homepage', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>admin</td>
+              <td>{{ getStatValue('admin', '12months') }}</td>
+              <td>{{ getStatValue('admin', '3months') }}</td>
+              <td>{{ getStatValue('admin', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>carte_demarchage</td>
+              <td>{{ getStatValue('carte_demarchage', '12months') }}</td>
+              <td>{{ getStatValue('carte_demarchage', '3months') }}</td>
+              <td>{{ getStatValue('carte_demarchage', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>employeur</td>
+              <td>{{ getStatValue('employeur', '12months') }}</td>
+              <td>{{ getStatValue('employeur', '3months') }}</td>
+              <td>{{ getStatValue('employeur', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>mutuelle</td>
+              <td>{{ getStatValue('mutuelle', '12months') }}</td>
+              <td>{{ getStatValue('mutuelle', '3months') }}</td>
+              <td>{{ getStatValue('mutuelle', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>historique_contrats</td>
+              <td>{{ getStatValue('historique_contrats', '12months') }}</td>
+              <td>{{ getStatValue('historique_contrats', '3months') }}</td>
+              <td>{{ getStatValue('historique_contrats', '1month') }}</td>
+            </tr>
+            <tr>
+              <td>orias</td>
+              <td>{{ getStatValue('orias', '12months') }}</td>
+              <td>{{ getStatValue('orias', '3months') }}</td>
+              <td>{{ getStatValue('orias', '1month') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="export-link">
+        <a href="#" (click)="exportStatistics(); $event.preventDefault()">admin-matricule-acces.csv</a>
+      </div>
+    </div>
+
+    <!-- Weekly Statistics Chart -->
+    <div class="chart-section">
+      <h2 class="section-title">Nombre d'accès par semaine sur 12 mois</h2>
+      <div class="chart-container">
+        <p-chart type="line" [data]="weeklyChartData" [options]="chartOptions"></p-chart>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden legacy content for backwards compatibility -->
+<div style="display: none;">
 <p-tabView>
   <!-- Onglet Statistiques -->
   <p-tabPanel header="Statistiques">
@@ -142,3 +263,4 @@
     </p-card>
   </p-tabPanel>
 </p-tabView>
+</div>

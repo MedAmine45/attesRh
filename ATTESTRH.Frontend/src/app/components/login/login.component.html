@@ -1,33 +1,88 @@
 <div class="login-container">
-  <p-card header="ATTESTRH - Connexion" class="login-card">
-    <div class="login-form">
-      <div class="p-field">
-        <label for="matricule">Matricule</label>
-        <input
-          id="matricule"
-          type="text"
-          pInputText
-          [(ngModel)]="matricule"
-          placeholder="Saisissez votre matricule"
-          (keyup.enter)="login()"
-          class="w-full"
-        />
+  <div class="login-card">
+    <div class="login-header">
+      <h1 class="login-title">Mise d'authentification PIC</h1>
+    </div>
+
+    <div class="login-content">
+      <div class="login-form-section">
+        <div class="form-header">
+          <h2 class="form-title">Veuillez saisir vos identifiants</h2>
+          <p class="form-subtitle">(Matricule & Mot de passe Windows)</p>
+        </div>
+
+        <form class="login-form">
+          <div class="form-field">
+            <label for="matricule" class="field-label">
+              Matricule
+              <span class="info-icon" title="MATRICULE de votre poste">ⓘ MATRICULE de votre poste</span>
+            </label>
+            <div class="input-group">
+              <select class="domain-select" [(ngModel)]="domain" name="domain">
+                <option value="ZCAM">ZCAM</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+              <input
+                id="matricule"
+                type="text"
+                [(ngModel)]="matricule"
+                name="matricule"
+                placeholder="Matricule"
+                (keyup.enter)="login()"
+                class="form-input"
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="password" class="field-label">
+              Mot de passe
+              <span class="info-icon" title="MOT DE PASSE de votre poste">ⓘ MOT DE PASSE de votre poste</span>
+            </label>
+            <input
+              id="password"
+              type="password"
+              [(ngModel)]="password"
+              name="password"
+              placeholder="Mot de passe"
+              (keyup.enter)="login()"
+              class="form-input"
+            />
+          </div>
+
+          <p-message
+            *ngIf="errorMessage"
+            severity="error"
+            [text]="errorMessage"
+            styleClass="w-full error-message"
+          ></p-message>
+
+          <button
+            type="button"
+            (click)="login()"
+            [disabled]="loading"
+            class="submit-button"
+          >
+            {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+          </button>
+        </form>
       </div>
 
-      <p-message
-        *ngIf="errorMessage"
-        severity="error"
-        [text]="errorMessage"
-        styleClass="w-full"
-      ></p-message>
-
-      <p-button
-        label="Se connecter"
-        icon="pi pi-sign-in"
-        (onClick)="login()"
-        [loading]="loading"
-        styleClass="w-full"
-      ></p-button>
+      <div class="logo-section">
+        <div class="logo-container">
+          <svg class="attestrh-logo" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Letter A -->
+            <path d="M20 80 L35 30 L50 80 M27 65 L43 65" stroke="#009B77" stroke-width="4" fill="none"/>
+            <!-- Letter R -->
+            <path d="M60 80 L60 30 L75 30 Q85 30 85 45 T75 60 L60 60 M75 60 L85 80" stroke="#009B77" stroke-width="4" fill="none"/>
+            <!-- Letter H -->
+            <path d="M95 30 L95 80 M95 55 L115 55 M115 30 L115 80" stroke="#E31937" stroke-width="4" fill="none"/>
+            <!-- Stylized swoosh -->
+            <path d="M130 50 Q160 30, 190 50 Q160 70, 130 50" fill="#009B77" opacity="0.3"/>
+          </svg>
+          <div class="brand-bar"></div>
+        </div>
+      </div>
     </div>
-  </p-card>
+  </div>
 </div>

@@ -56,6 +56,7 @@ export class AdminComponent implements OnInit {
 
   // Recherche d'historique
   searchMatricule = '';
+  selectedAttestation = '';
   searchResults: PagedResult<AttestationHistory> | null = null;
 
   // Filtres de période
@@ -76,7 +77,19 @@ export class AdminComponent implements OnInit {
   // Graphiques
   accessChartData: any;
   attestationChartData: any;
+  weeklyChartData: any;
   chartOptions: any;
+
+  // Statistiques simulées (à remplacer par des vraies données du backend)
+  mockStats = {
+    homepage: { '12months': 3678, '3months': 926, '1month': 379 },
+    admin: { '12months': 262, '3months': 75, '1month': 36 },
+    carte_demarchage: { '12months': 1077, '3months': 344, '1month': 225 },
+    employeur: { '12months': 2125, '3months': 650, '1month': 205 },
+    mutuelle: { '12months': 666, '3months': 219, '1month': 87 },
+    historique_contrats: { '12months': 572, '3months': 165, '1month': 60 },
+    orias: { '12months': 925, '3months': 211, '1month': 82 }
+  };
 
   loading = false;
 
@@ -92,6 +105,7 @@ export class AdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadStatistics();
+    this.initializeWeeklyChart();
   }
 
   initializeDates(): void {
@@ -257,6 +271,75 @@ export class AdminComponent implements OnInit {
         });
       }
     });
+  }
+
+  getStatValue(page: string, period: string): number {
+    const stats = this.mockStats[page as keyof typeof this.mockStats];
+    return stats ? stats[period as keyof typeof stats] : 0;
+  }
+
+  createAttestation(): void {
+    if (!this.searchMatricule) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Attention',
+        detail: 'Veuillez saisir un matricule'
+      });
+      return;
+    }
+
+    const attestationCode = this.selectedAttestation || 'EMPLOYEUR';
+
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Information',
+      detail: `Création de l'attestation ${attestationCode} pour le matricule ${this.searchMatricule}`
+    });
+
+    // TODO: Implémenter la logique de création d'attestation pour un utilisateur
+  }
+
+  initializeWeeklyChart(): void {
+    // Données simulées pour le graphique hebdomadaire
+    const weeks = [];
+    const data = [];
+
+    for (let i = 52; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - (i * 7));
+      weeks.push(`S${52 - i}`);
+      data.push(Math.floor(Math.random() * 100) + 20);
+    }
+
+    this.weeklyChartData = {
+      labels: weeks,
+      datasets: [
+        {
+          label: 'Nombre d\'accès',
+          data: data,
+          fill: false,
+          borderColor: '#009B77',
+          tension: 0.4,
+          pointRadius: 2
+        }
+      ]
+    };
+
+    this.chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top'
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    };
   }
 
   logout(): void {

@@ -25,6 +25,8 @@ import { LoginRequest } from '../../models/auth.model';
 })
 export class LoginComponent {
   matricule = '';
+  password = '';
+  domain = 'ZCAM';
   loading = false;
   errorMessage = '';
 
@@ -39,10 +41,19 @@ export class LoginComponent {
       return;
     }
 
+    if (!this.password) {
+      this.errorMessage = 'Veuillez saisir votre mot de passe';
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
 
-    const request: LoginRequest = { matricule: this.matricule };
+    const request: LoginRequest = {
+      matricule: this.matricule,
+      // Note: En production, le mot de passe devrait être envoyé au backend
+      // pour authentification. Pour l'instant, on utilise seulement le matricule
+    };
 
     this.authService.login(request).subscribe({
       next: (response) => {
@@ -55,7 +66,7 @@ export class LoginComponent {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage = error.message || 'Erreur de connexion';
+        this.errorMessage = error.message || 'Identifiants incorrects. Veuillez réessayer.';
       }
     });
   }
